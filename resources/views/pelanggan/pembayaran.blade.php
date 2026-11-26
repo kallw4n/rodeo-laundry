@@ -95,6 +95,18 @@
             return 'https://wa.me/6281358055257?text=' + encodeURIComponent(lines.join('\n'));
         },
 
+        get waQrisLink() {
+            const lines = [
+                'Halo Admin Rodeo Laundry, saya ingin konfirmasi pembayaran QRIS untuk pesanan ' + this.orderNumber + ':',
+                '',
+                '• Total Tagihan: ' + this.formatRp(this.totalBayar),
+                '• Metode Pembayaran: QRIS Rodeo Laundry',
+                '',
+                'Berikut bukti pembayaran QRIS saya, mohon dicek dan diverifikasi ya min, terima kasih!',
+            ];
+            return 'https://wa.me/6281358055257?text=' + encodeURIComponent(lines.join('\n'));
+        },
+
         startTimer() {
             if (this.timerInterval) clearInterval(this.timerInterval);
             this.timer = 899;
@@ -833,6 +845,14 @@
                     </span>
                 </template>
             </button>
+
+            <!-- WA Confirmation Button -->
+            <a :href="waQrisLink"
+               target="_blank"
+               class="w-full bg-[#EAEDFF] hover:bg-[#dfe4ff] text-[#1A1743] font-bold rounded-2xl py-3 flex items-center justify-center gap-2 mt-2.5 transition text-xs shadow-2xs">
+                <i class="fa-brands fa-whatsapp text-base text-[#25D366]"></i>
+                <span>Kirim Bukti Pembayaran QRIS ke WhatsApp Admin</span>
+            </a>
 
             <!-- Cancel Button -->
             <button type="button"
