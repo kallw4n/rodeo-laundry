@@ -36,6 +36,11 @@ class OrderController extends Controller
             $payment = $order->payment;
             $paymentStatus = $payment->status ?? 'pending';
 
+            if ($order->status === 'cancelled' && $payment && $paymentStatus === 'pending') {
+                $payment->update(['status' => 'failed']);
+                $paymentStatus = 'failed';
+            }
+
             // Sinkronisasi otomatis: Jika pembayaran sudah lunas tapi status pesanan masih pending,
             // otomatis perbarui ke 'processing' (Sedang Dicuci) agar stepper langsung maju.
             if ($order->status === 'pending' && $paymentStatus === 'completed') {
@@ -70,7 +75,7 @@ class OrderController extends Controller
             $paymentStatusLabels = [
                 'pending'   => 'Menunggu Pembayaran',
                 'completed' => 'Lunas',
-                'failed'    => 'Gagal',
+                'failed'    => $order->status === 'cancelled' ? 'Dibatalkan' : 'Gagal',
             ];
 
             $paymentMethodLabels = [
