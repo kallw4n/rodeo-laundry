@@ -243,6 +243,11 @@ class AdminPortalTest extends TestCase
             'total_price'    => 20000,
             'status'         => 'processing',
         ]);
+
+        $this->actingAs($this->admin)->get('/admin/deliveries')
+            ->assertStatus(200)
+            ->assertSee('Pak Budi Santoso')
+            ->assertSee('081234567899');
         $this->assertDatabaseHas('payments', [
             'amount' => 20000,
             'method' => 'cash',
@@ -363,6 +368,12 @@ class AdminPortalTest extends TestCase
             'method'   => 'e-wallet',
             'status'   => 'completed',
         ]);
+
+        $payment = Payment::where('order_id', $order->id)->firstOrFail();
+        $this->actingAs($this->admin)->delete("/admin/payments/{$payment->id}")
+            ->assertRedirect('/admin/payments');
+        $this->assertDatabaseMissing('payments', ['id' => $payment->id]);
+        $this->assertDatabaseMissing('orders', ['id' => $order->id]);
     }
 
     public function test_pos_payment_is_pending_when_cash_received_is_less_than_total(): void
