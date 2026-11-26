@@ -85,10 +85,10 @@
                     <tbody class="divide-y divide-slate-200/80 text-xs">
                         @forelse($deliveries as $item)
                             @php
-                                $cust = $item->order->customer ?? null;
-                                $custName = $cust->name ?? ($item->order->customer_name ?? 'Pelanggan Rodeo');
-                                $custPhone = $cust->phone ?: ($item->order->customer_phone ?: 'Belum isi No. WA');
-                                $items = $item->order->items ?? collect();
+                                $cust = $item->order?->customer;
+                                $custName = $cust?->name ?: ($item->order?->customer_name ?: 'Pelanggan Rodeo');
+                                $custPhone = $cust?->phone ?: ($item->order?->customer_phone ?: 'Belum isi No. WA');
+                                $items = $item->order?->items ?? collect();
                                 $firstItem = $items->first();
                                 $serviceName = $firstItem && $firstItem->service
                                     ? $firstItem->service->name . ($items->count() > 1 ? ' (+' . ($items->count() - 1) . ' layanan)' : '')
@@ -136,6 +136,11 @@
                                         <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-[#E8FAD6] text-[#22C55E] text-xs font-bold rounded-full">
                                             <span class="w-2 h-2 rounded-full bg-[#22C55E]"></span>
                                             <span>Selesai</span>
+                                        </span>
+                                    @elseif($status === 'failed' || ($item->order?->status ?? '') === 'cancelled')
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FEF2F2] text-[#991B1B] text-xs font-bold rounded-full">
+                                            <span class="w-2 h-2 rounded-full bg-[#EF4444]"></span>
+                                            <span>Dibatalkan</span>
                                         </span>
                                     @else
                                         <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-gray-100 text-gray-700 text-xs font-bold rounded-full">
