@@ -13,16 +13,6 @@ class Customer extends Model
         'phone',
         'address',
         'city',
-        'loyalty_points',
-        'total_spent',
-    ];
-
-    /**
-     * Default attribute values for Customer.
-     */
-    protected $attributes = [
-        'loyalty_points' => 0,
-        'total_spent' => 0.00,
     ];
 
     public function user()

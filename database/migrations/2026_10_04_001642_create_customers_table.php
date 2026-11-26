@@ -20,8 +20,6 @@ return new class extends Migration
         $table->string('phone', 20)->nullable();
         $table->text('address')->nullable();
         $table->string('city', 50)->nullable();
-        $table->integer('loyalty_points')->default(0);
-        $table->decimal('total_spent', 10, 2)->default(0.00);
         $table->timestamp('created_at')->useCurrent();
         $table->timestamp('updated_at')->nullable();
     });

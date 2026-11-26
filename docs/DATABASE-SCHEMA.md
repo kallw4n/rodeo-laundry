@@ -38,8 +38,6 @@ erDiagram
         string phone
         text address
         string city
-        int loyalty_points
-        decimal total_spent
         timestamp created_at
         timestamp updated_at
     }
@@ -124,8 +122,6 @@ erDiagram
   - `phone` (varchar 20, nullable)
   - `address` (text, nullable)
   - `city` (varchar 50, nullable)
-  - `loyalty_points` (int, default: 0)
-  - `total_spent` (decimal 10,2, default: 0)
   - `created_at`, `updated_at`
 
 ### 2.3 `service_types`

@@ -113,13 +113,6 @@ class PosController extends Controller
                 'status'         => 'scheduled',
             ]);
 
-            // Update customer loyalty and total spent jika pelanggan terdaftar
-            if ($customer) {
-                $customer->total_spent += $totalPrice;
-                $customer->loyalty_points += (int) floor($totalPrice / 10000);
-                $customer->save();
-            }
-
             return $order;
         });
 

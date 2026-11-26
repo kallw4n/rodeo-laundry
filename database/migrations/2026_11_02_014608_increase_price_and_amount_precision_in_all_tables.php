@@ -29,7 +29,7 @@ return new class extends Migration
             });
         }
 
-        if (Schema::hasTable('customers')) {
+        if (Schema::hasTable('customers') && Schema::hasColumn('customers', 'total_spent')) {
             Schema::table('customers', function (Blueprint $table) {
                 $table->decimal('total_spent', 15, 2)->default(0.00)->change();
             });
@@ -71,7 +71,7 @@ return new class extends Migration
             });
         }
 
-        if (Schema::hasTable('customers')) {
+        if (Schema::hasTable('customers') && Schema::hasColumn('customers', 'total_spent')) {
             Schema::table('customers', function (Blueprint $table) {
                 $table->decimal('total_spent', 10, 2)->default(0.00)->change();
             });

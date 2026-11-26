@@ -46,12 +46,6 @@ class OrderSeeder extends Seeder
                 }
 
                 $order->update(['total_price' => $total]);
-                
-                // Update customer total_spent if order is completed
-                if ($order->status === 'completed') {
-                    $customer->total_spent += $total;
-                    $customer->save();
-                }
             }
         }
     }

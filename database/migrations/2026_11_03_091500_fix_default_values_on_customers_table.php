@@ -12,7 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (Schema::hasTable('customers')) {
+        if (Schema::hasTable('customers') && Schema::hasColumn('customers', 'total_spent') && Schema::hasColumn('customers', 'loyalty_points')) {
             $driver = DB::getDriverName();
             if ($driver === 'pgsql') {
                 DB::statement('ALTER TABLE customers ALTER COLUMN total_spent SET DEFAULT 0.00;');

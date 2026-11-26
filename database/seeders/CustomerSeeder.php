@@ -35,8 +35,6 @@ class CustomerSeeder extends Seeder
                 'phone' => $phone,
                 'address' => $streetAddress,
                 'city' => $city,
-                'loyalty_points' => $faker->numberBetween(10, 80),
-                'total_spent' => 0,
             ]);
 
             \App\Models\Address::create([
@@ -59,8 +57,6 @@ class CustomerSeeder extends Seeder
                 'phone' => '08' . $faker->numerify('##########'),
                 'address' => 'Jl. ' . $faker->streetName . ' No. ' . $faker->buildingNumber . ', Malang',
                 'city' => 'Kota Malang',
-                'loyalty_points' => $faker->numberBetween(0, 30),
-                'total_spent' => 0,
             ]);
         }
     }
