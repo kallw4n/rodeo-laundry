@@ -140,20 +140,15 @@
                                     </span>
                                 </td>
                                 <td class="py-4 px-6">
-                                    @if($isOrderCancelled)
-                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-200/80 text-slate-600 text-xs font-bold rounded-full">
-                                            <span class="w-2 h-2 rounded-full bg-slate-500"></span>
-                                            <span>Pesanan Dibatalkan</span>
+                                    @if($isOrderCancelled || $isFailed)
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FEF2F2] text-[#991B1B] text-xs font-bold rounded-full">
+                                            <span class="w-2 h-2 rounded-full bg-[#EF4444]"></span>
+                                            <span>Dibatalkan</span>
                                         </span>
                                     @elseif($isPaid)
                                         <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-[#E8FAD6] text-[#22C55E] text-xs font-bold rounded-full">
                                             <span class="w-2 h-2 rounded-full bg-[#22C55E]"></span>
                                             <span>Lunas</span>
-                                        </span>
-                                    @elseif($isFailed)
-                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-rose-100 text-rose-600 text-xs font-bold rounded-full">
-                                            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                                            <span>Pembayaran Gagal</span>
                                         </span>
                                     @else
                                         <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FEE2E2] text-[#EF4444] text-xs font-bold rounded-full">
@@ -187,7 +182,7 @@
                                         @endif
 
                                         <!-- Delete Button -->
-                                        <form method="POST" action="{{ route('admin.payments.destroy', $item->id) }}" onsubmit="return confirm('Hapus catatan pembayaran Nota #{{ $item->order_id }}?');" class="inline">
+                                        <form method="POST" action="{{ route('admin.payments.destroy', $item->id) }}" onsubmit="return confirm('Hapus transaksi & pesanan Nota #RD-{{ str_pad($item->order_id, 4, '0', STR_PAD_LEFT) }}? Data akan ikut terhapus dari Dashboard & halaman pelanggan.');" class="inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit"

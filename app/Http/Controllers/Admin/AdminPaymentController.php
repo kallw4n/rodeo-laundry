@@ -15,6 +15,10 @@ class AdminPaymentController extends Controller
 {
     public function index(Request $request)
     {
+        Payment::where('status', 'pending')
+            ->whereHas('order', fn ($oq) => $oq->where('status', 'cancelled'))
+            ->update(['status' => 'failed']);
+
         $tab = $request->get('tab', 'active');
         if (!in_array($tab, ['active', 'cancelled'], true)) {
             $tab = 'active';
@@ -99,7 +103,7 @@ class AdminPaymentController extends Controller
             'status'             => 'required|in:pending,completed,failed',
             'items'              => 'nullable|array',
             'items.*.id'         => 'nullable|exists:order_items,id',
-            'items.*.service_id' => 'required_with:items|exists:service_types,id',
+            'items.*.service_id' => 'required_without:items.*.id|nullable|exists:service_types,id',
             'items.*.quantity'   => 'required_with:items|numeric|min:0.01',
         ]);
 
@@ -144,7 +148,7 @@ class AdminPaymentController extends Controller
             'status'             => 'required|in:pending,completed,failed',
             'items'              => 'nullable|array',
             'items.*.id'         => 'nullable|exists:order_items,id',
-            'items.*.service_id' => 'required_with:items|exists:service_types,id',
+            'items.*.service_id' => 'required_without:items.*.id|nullable|exists:service_types,id',
             'items.*.quantity'   => 'required_with:items|numeric|min:0.01',
         ]);
 
@@ -207,9 +211,20 @@ class AdminPaymentController extends Controller
 
     public function destroy(Payment $payment)
     {
+        $order = $payment->order;
         $orderId = $payment->order_id;
-        $payment->delete();
 
-        return redirect()->route('admin.payments.index')->with('success', 'Data pembayaran Nota #' . $orderId . ' berhasil dihapus.');
+        DB::transaction(function () use ($payment, $order) {
+            if ($order) {
+                $order->items()->delete();
+                $order->deliveries()->delete();
+                $order->payments()->delete();
+                $order->delete();
+            } else {
+                $payment->delete();
+            }
+        });
+
+        return redirect()->route('admin.payments.index')->with('success', 'Data pembayaran & pesanan Nota #RD-' . str_pad((string) $orderId, 4, '0', STR_PAD_LEFT) . ' berhasil dihapus.');
     }
 }
