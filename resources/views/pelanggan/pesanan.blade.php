@@ -37,11 +37,17 @@
         selectedMonthFilter: 'all',
         copiedOrderRekId: null,
         showTransferModal: false,
+        showQrisModal: false,
         selectedOrder: null,
 
         openTransferModal(order) {
             this.selectedOrder = order;
             this.showTransferModal = true;
+        },
+
+        openQrisModal(order) {
+            this.selectedOrder = order;
+            this.showQrisModal = true;
         },
 
         copyRekening(text, orderId) {
@@ -487,6 +493,46 @@
                         </div>
                     </template>
 
+                    <!-- Box Petunjuk Pembayaran QRIS (Khusus Menunggu Pembayaran via QRIS / E-Wallet) -->
+                    <template x-if="order.payment_status === 'pending' && (order.payment_method === 'e-wallet' || (order.payment_method_label && order.payment_method_label.toLowerCase().includes('qris')))">
+                        <div class="mx-4 md:mx-8 mb-5 p-4 md:p-5 rounded-2xl bg-gradient-to-r from-indigo-50/90 via-blue-50/80 to-slate-50 border-2 border-indigo-200/90 shadow-xs">
+                            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                                <div class="flex items-start gap-3.5 min-w-0">
+                                    <div class="w-10 h-10 rounded-xl bg-[#1A1743] text-white flex items-center justify-center shrink-0 shadow-xs mt-0.5">
+                                        <i class="fa-solid fa-qrcode text-sm text-[#BFF138]"></i>
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center gap-2 flex-wrap mb-1">
+                                            <span class="font-extrabold text-[#1A1743] text-sm md:text-base">Instruksi Pembayaran QRIS</span>
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200">
+                                                Menunggu Pembayaran
+                                            </span>
+                                        </div>
+                                        <p class="text-[11px] text-[#47464E] mt-1 leading-relaxed">
+                                            Silakan scan QRIS resmi Rodeo Laundry tepat sebesar <strong class="text-[#1A1743]" x-text="formatRp(order.total)"></strong>, lalu kirim bukti pembayaran ke WhatsApp admin kami agar pesanan segera dicuci.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
+                                    <button type="button"
+                                            @click="openQrisModal(order)"
+                                            class="px-3.5 py-2 bg-[#1A1743] hover:bg-[#2A2655] text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-2xs cursor-pointer active:scale-95">
+                                        <i class="fa-solid fa-qrcode text-[#BFF138] text-xs"></i>
+                                        <span>Lihat Kode QRIS</span>
+                                    </button>
+
+                                    <a :href="'https://wa.me/6281358055257?text=' + encodeURIComponent('Halo Admin Rodeo Laundry, saya ingin konfirmasi pembayaran QRIS untuk pesanan #' + order.id + ' sebesar ' + formatRp(order.total) + '. Berikut bukti pembayaran QRIS saya:')"
+                                       target="_blank"
+                                       class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shadow-xs active:scale-95">
+                                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                                        <span>Kirim Bukti QRIS</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+
                     <!-- Footer Kartu -->
                     <div class="px-4 md:px-8 py-4 bg-slate-50/80 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div>
@@ -506,6 +552,15 @@
                                         class="px-3.5 md:px-4 py-2 bg-[#BFF138] hover:brightness-105 text-[#131B2E] rounded-full text-xs font-black transition flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95">
                                     <i class="fa-solid fa-building-columns text-xs"></i>
                                     <span>Petunjuk Transfer</span>
+                                </button>
+                            </template>
+
+                            <template x-if="order.payment_status === 'pending' && (order.payment_method === 'e-wallet' || (order.payment_method_label && order.payment_method_label.toLowerCase().includes('qris')))">
+                                <button type="button"
+                                        @click="openQrisModal(order)"
+                                        class="px-3.5 md:px-4 py-2 bg-[#BFF138] hover:brightness-105 text-[#131B2E] rounded-full text-xs font-black transition flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95">
+                                    <i class="fa-solid fa-qrcode text-xs"></i>
+                                    <span>Lihat QRIS</span>
                                 </button>
                             </template>
 
@@ -810,6 +865,78 @@
             <!-- Close Button -->
             <button type="button"
                     @click="showTransferModal = false"
+                    class="w-full text-center text-xs font-semibold text-[#717082] hover:text-[#1A1743] mt-3 transition cursor-pointer">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= MODAL PETUNJUK QRIS ================= -->
+    <div x-show="showQrisModal"
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 bg-[#0E0E1B]/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto"
+         style="display: none;">
+
+        <div @click.outside="showQrisModal = false"
+             class="w-full max-w-[460px] bg-white rounded-[28px] p-6 sm:p-7 shadow-2xl relative text-[#1A1743] my-8 max-h-[92vh] overflow-y-auto">
+
+            <button @click="showQrisModal = false"
+                    class="absolute top-5 right-5 text-gray-400 hover:text-gray-700 transition w-8 h-8 rounded-full flex items-center justify-center bg-gray-100 cursor-pointer">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <div class="w-8 h-8 rounded-xl bg-[#1A1743] text-[#BFF138] flex items-center justify-center text-xs shadow-xs">
+                        <i class="fa-solid fa-qrcode"></i>
+                    </div>
+                    <h3 class="text-xl font-extrabold text-[#1A1743]">Pembayaran QRIS</h3>
+                    <span class="px-2.5 py-0.5 bg-[#EAEDFF] rounded-full text-[11px] font-bold text-[#1A1743]">QRIS</span>
+                </div>
+                <p class="text-xs text-[#717082]">Scan kode QR resmi Rodeo Laundry dengan m-Banking atau E-Wallet apa saja</p>
+            </div>
+
+            <div class="bg-[#F6F7FB] rounded-2xl p-5 flex flex-col items-center mt-4">
+                <div class="w-72 sm:w-80 bg-white rounded-2xl p-5 shadow-sm border border-[#E2E7FF] flex flex-col items-center">
+                    <img src="{{ asset('images/qris-rodeo.jpg') }}" alt="QRIS Pembayaran Rodeo Laundry" class="w-full h-full object-contain rounded-lg">
+                </div>
+                <a href="{{ asset('images/qris-rodeo.jpg') }}"
+                   download="QRIS-Rodeo-Laundry.jpg"
+                   class="mt-3 px-4 py-1.5 bg-white border border-[#E2E7FF] rounded-lg text-xs font-bold text-[#1A1743] hover:bg-gray-50 flex items-center gap-1.5 shadow-2xs transition">
+                    <i class="fa-solid fa-arrow-down-to-bracket text-xs"></i>
+                    <span>Unduh QR</span>
+                </a>
+            </div>
+
+            <template x-if="selectedOrder">
+                <div class="mt-4 p-3.5 bg-[#FAF8FF] border border-[#E2E7FF] rounded-2xl space-y-2 text-xs">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[#717082] font-medium">Total Tagihan</span>
+                        <span class="text-base font-black text-[#1A1743]" x-text="formatRp(selectedOrder.total)"></span>
+                    </div>
+                    <div class="flex justify-between items-center pt-2 border-t border-[#E2E7FF]/70">
+                        <span class="text-[#717082]">Nomor Pesanan</span>
+                        <span class="font-bold text-[#1A1743]" x-text="'#' + selectedOrder.id"></span>
+                    </div>
+                </div>
+            </template>
+
+            <template x-if="selectedOrder">
+                <a :href="'https://wa.me/6281358055257?text=' + encodeURIComponent('Halo Admin Rodeo Laundry, saya ingin konfirmasi pembayaran QRIS untuk pesanan #' + selectedOrder.id + ' sebesar ' + formatRp(selectedOrder.total) + '. Berikut bukti pembayaran QRIS saya:')"
+                   target="_blank"
+                   class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-2xl py-3.5 flex items-center justify-center gap-2 mt-5 transition text-xs shadow-sm cursor-pointer">
+                    <i class="fa-brands fa-whatsapp text-base"></i>
+                    <span>Kirim Bukti QRIS via WhatsApp Admin</span>
+                </a>
+            </template>
+
+            <button type="button"
+                    @click="showQrisModal = false"
                     class="w-full text-center text-xs font-semibold text-[#717082] hover:text-[#1A1743] mt-3 transition cursor-pointer">
                 Tutup
             </button>
