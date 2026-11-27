@@ -40,11 +40,13 @@ class CancelledOrderPaymentSyncTest extends TestCase
             'pickup' => 'self',
         ])->assertOk();
 
+        $activeOrder = Order::where('id', '!=', $cancelledOrder->id)->firstOrFail();
+
         // Tab default (Pembayaran Aktif) tidak menampilkan order batal & tidak melabelinya Belum Lunas
         $activePage = $this->actingAs($admin)->get('/admin/payments');
         $activePage->assertOk();
         $activePage->assertDontSee('#RD-' . str_pad($cancelledOrder->id, 4, '0', STR_PAD_LEFT));
-        $activePage->assertSee('#RD-0002');
+        $activePage->assertSee('#RD-' . str_pad($activeOrder->id, 4, '0', STR_PAD_LEFT));
         $activePage->assertSee('Pesanan Dibatalkan');
 
         // Tab Pesanan Dibatalkan menampilkan order batal dengan badge "Pesanan Dibatalkan" (bukan "Belum Lunas")
