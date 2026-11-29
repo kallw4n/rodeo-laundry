@@ -107,10 +107,14 @@ class AdminPaymentController extends Controller
             'items.*.quantity'   => 'required_with:items|numeric|min:0.01',
         ]);
 
-        $order = Order::find($request->order_id);
         $services = ServiceType::whereIn('id', collect($request->items ?? [])->pluck('service_id')->filter())->get()->keyBy('id');
 
-        $payment = DB::transaction(function () use ($request, $order, $services) {
+        $payment = DB::transaction(function () use ($request, $services) {
+            $order = Order::whereKey($request->order_id)->lockForUpdate()->first();
+            if ($order && $order->status === 'cancelled') {
+                return null;
+            }
+
             if ($order && $request->has('items') && is_array($request->items)) {
                 $this->syncOrderItems($order, $request->items, $services);
             }
@@ -133,6 +137,10 @@ class AdminPaymentController extends Controller
             return $payment;
         });
 
+        if (!$payment) {
+            return redirect()->route('admin.payments.index')->with('error', 'Pesanan Nota #' . $request->order_id . ' sudah dibatalkan sehingga pembayaran tidak dapat dicatat.');
+        }
+
         if ($request->input('submit_action') === 'print') {
             session()->flash('print_receipt_order_id', $payment->order_id);
         }
@@ -152,10 +160,14 @@ class AdminPaymentController extends Controller
             'items.*.quantity'   => 'required_with:items|numeric|min:0.01',
         ]);
 
-        $order = $payment->order;
         $services = ServiceType::whereIn('id', collect($request->items ?? [])->pluck('service_id')->filter())->get()->keyBy('id');
 
-        DB::transaction(function () use ($request, $payment, $order, $services) {
+        $updated = DB::transaction(function () use ($request, $payment, $services) {
+            $order = $payment->order_id ? Order::whereKey($payment->order_id)->lockForUpdate()->first() : null;
+            if ($order && $order->status === 'cancelled') {
+                return false;
+            }
+
             if ($order && $request->has('items') && is_array($request->items)) {
                 $this->syncOrderItems($order, $request->items, $services);
             }
@@ -175,7 +187,13 @@ class AdminPaymentController extends Controller
             if ($request->status === 'completed' && $order && $order->status === 'pending') {
                 $order->update(['status' => 'processing']);
             }
+
+            return true;
         });
+
+        if (!$updated) {
+            return redirect()->route('admin.payments.index')->with('error', 'Pesanan Nota #' . $payment->order_id . ' sudah dibatalkan oleh pelanggan sehingga tidak dapat diperbarui.');
+        }
 
         if ($request->input('submit_action') === 'print') {
             session()->flash('print_receipt_order_id', $payment->order_id);

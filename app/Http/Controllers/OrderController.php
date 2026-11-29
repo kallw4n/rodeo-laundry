@@ -145,12 +145,20 @@ class OrderController extends Controller
             abort(403);
         }
 
-        if ($order->status === 'pending') {
-            DB::transaction(function () use ($order) {
-                $order->update(['status' => 'cancelled']);
-                $order->payments()->where('status', 'pending')->update(['status' => 'failed']);
-                $order->deliveries()->where('status', '!=', 'completed')->update(['status' => 'failed']);
-            });
+        $cancelled = DB::transaction(function () use ($order) {
+            $lockedOrder = Order::whereKey($order->id)->lockForUpdate()->first();
+            if (!$lockedOrder || $lockedOrder->status !== 'pending' || $lockedOrder->payments()->where('status', 'completed')->exists()) {
+                return false;
+            }
+
+            $lockedOrder->update(['status' => 'cancelled']);
+            $lockedOrder->payments()->where('status', 'pending')->update(['status' => 'failed']);
+            $lockedOrder->deliveries()->where('status', '!=', 'completed')->update(['status' => 'failed']);
+
+            return true;
+        });
+
+        if ($cancelled) {
             return back()->with('success', 'Pesanan berhasil dibatalkan.');
         }
 
